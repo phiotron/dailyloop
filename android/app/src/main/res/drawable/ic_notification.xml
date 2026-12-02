@@ -1,11 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Icon thông báo: vòng lặp trắng trên nền trong suốt (Material "repeat"). -->
+<!-- Icon thông báo: dấu Orbiday một màu trắng trên nền trong suốt.
+     Cung ngày đậm, cung đêm mảnh, chấm mặt trời — cùng hình với biểu tượng app. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
-    android:viewportWidth="24"
-    android:viewportHeight="24">
+    android:viewportWidth="96"
+    android:viewportHeight="96">
     <path
-        android:fillColor="#FFFFFFFF"
-        android:pathData="M7,7h10v3l4,-4 -4,-4v3H5v6h2V7zM17,17H7v-3l-4,4 4,4v-3h12v-6h-2v4z" />
+        android:pathData="M79.995,47.46 A32,32 0 1 1 16,48"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="5"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M16,48 A32,32 0 0 1 62.53,19.46"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="12"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M62.64,31.04 A12.5,12.5 0 1 1 87.64,31.04 A12.5,12.5 0 1 1 62.64,31.04"
+        android:fillColor="#FFFFFFFF" />
 </vector>

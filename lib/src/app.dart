@@ -26,6 +26,7 @@ import 'reminders/reminder_host.dart';
 // ignore: unused_import
 import 'reminders/time_change_entry.dart';
 import 'ui/messenger.dart';
+import 'ui/theme/theme.dart';
 
 /// Mỗi lần gọi tạo router mới; test dùng để mỗi test bắt đầu ở màn Hôm nay.
 /// Màn soạn, danh mục, cài đặt mở đè lên thanh điều hướng dưới.
@@ -137,8 +138,6 @@ GoRouter createRouter() {
 
 final _router = createRouter();
 
-const _seedColor = Color(0xFF3F51B5);
-
 class DailyLoopApp extends ConsumerWidget {
   const DailyLoopApp({super.key, this.router});
 
@@ -172,15 +171,8 @@ class DailyLoopApp extends ConsumerWidget {
       routerConfig: routerConfig,
       scaffoldMessengerKey: rootMessengerKey,
       themeMode: themeMode,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: _seedColor),
-      ),
-      darkTheme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: _seedColor,
-          brightness: Brightness.dark,
-        ),
-      ),
+      theme: buildOrbidayTheme(Brightness.light),
+      darkTheme: buildOrbidayTheme(Brightness.dark),
       locale: localeCode == null ? null : Locale(localeCode),
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: const [

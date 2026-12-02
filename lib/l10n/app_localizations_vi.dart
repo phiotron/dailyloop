@@ -874,4 +874,105 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get deleteAllDone => 'Đã xóa toàn bộ dữ liệu';
+
+  @override
+  String get allDoneForToday => 'Hôm nay đã xong hết';
+
+  @override
+  String welcomePageOf(int n) {
+    return 'Trang $n trên 3';
+  }
+
+  @override
+  String get condition => 'Điều kiện';
+
+  @override
+  String get scoreHelper =>
+      'Điểm tính trên toàn bộ lịch sử; ngày gần đây nặng hơn, nên lỡ một ngày chỉ làm điểm giảm chút ít.';
+
+  @override
+  String get scoreNewHabit =>
+      'Điểm sẽ tăng khi bạn ghi kết quả. Ngày gần đây được tính nặng hơn.';
+
+  @override
+  String get chartEmpty => 'Ghi vài ngày để xem biểu đồ.';
+
+  @override
+  String get iphoneAlarmNote =>
+      'Trên iPhone, chuông báo thức đến dưới dạng thông báo nhạy cảm thời gian.';
+
+  @override
+  String get moveUp => 'Chuyển lên';
+
+  @override
+  String get moveDown => 'Chuyển xuống';
+
+  @override
+  String get catIconHeart => 'Trái tim';
+
+  @override
+  String get catIconDumbbell => 'Tạ';
+
+  @override
+  String get catIconRunning => 'Chạy bộ';
+
+  @override
+  String get catIconMeditation => 'Thiền';
+
+  @override
+  String get catIconSpa => 'Spa';
+
+  @override
+  String get catIconWater => 'Ly nước';
+
+  @override
+  String get catIconFood => 'Đồ ăn';
+
+  @override
+  String get catIconSleep => 'Giấc ngủ';
+
+  @override
+  String get catIconMedicine => 'Thuốc';
+
+  @override
+  String get catIconStudy => 'Học tập';
+
+  @override
+  String get catIconBook => 'Sách';
+
+  @override
+  String get catIconLanguage => 'Ngôn ngữ';
+
+  @override
+  String get catIconWork => 'Công việc';
+
+  @override
+  String get catIconComputer => 'Máy tính';
+
+  @override
+  String get catIconSavings => 'Tiết kiệm';
+
+  @override
+  String get catIconHome => 'Nhà';
+
+  @override
+  String get catIconCleaning => 'Dọn dẹp';
+
+  @override
+  String get catIconFamily => 'Gia đình';
+
+  @override
+  String get catIconPets => 'Thú cưng';
+
+  @override
+  String get catIconMusic => 'Âm nhạc';
+
+  @override
+  String get catIconArt => 'Nghệ thuật';
+
+  @override
+  String get catIconNature => 'Thiên nhiên';
+
+  @override
+  String get catIconOther => 'Khác';
 }

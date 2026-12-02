@@ -98,8 +98,9 @@ void main() {
     await tester.enterText(find.widgetWithText(TextField, 'Tên'), 'Chạy bộ');
 
     final repeat = find.byType(DropdownButtonFormField<ScheduleType>);
-    await tester.ensureVisible(repeat);
     // Đưa ô lên giữa màn hình, khỏi bị nút Lưu ở đáy che.
+    await Scrollable.ensureVisible(tester.element(repeat), alignment: 0.35);
+    await tester.pumpAndSettle();
     await tester.drag(find.byType(Scrollable).first, const Offset(0, -200));
     await tester.pumpAndSettle();
     await tester.tap(repeat);
@@ -294,6 +295,8 @@ void main() {
     await openHabits(tester);
     await tester.tap(find.byTooltip('Thói quen mới'));
     await settle(tester);
+    await tester.ensureVisible(find.text('Danh sách con'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Danh sách con'));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);

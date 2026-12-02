@@ -894,4 +894,105 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deleteAllDone => 'All data erased';
+
+  @override
+  String get allDoneForToday => 'All done for today';
+
+  @override
+  String welcomePageOf(int n) {
+    return 'Page $n of 3';
+  }
+
+  @override
+  String get condition => 'Condition';
+
+  @override
+  String get scoreHelper =>
+      'Score blends your whole history; recent days count more, so one missed day moves it only a little.';
+
+  @override
+  String get scoreNewHabit =>
+      'Your score grows as you record days. Recent days count more.';
+
+  @override
+  String get chartEmpty => 'Record a few days to see the chart.';
+
+  @override
+  String get iphoneAlarmNote =>
+      'On iPhone, alarms arrive as time-sensitive notifications.';
+
+  @override
+  String get moveUp => 'Move up';
+
+  @override
+  String get moveDown => 'Move down';
+
+  @override
+  String get catIconHeart => 'Heart';
+
+  @override
+  String get catIconDumbbell => 'Dumbbell';
+
+  @override
+  String get catIconRunning => 'Running';
+
+  @override
+  String get catIconMeditation => 'Meditation';
+
+  @override
+  String get catIconSpa => 'Spa';
+
+  @override
+  String get catIconWater => 'Glass of water';
+
+  @override
+  String get catIconFood => 'Food';
+
+  @override
+  String get catIconSleep => 'Sleep';
+
+  @override
+  String get catIconMedicine => 'Medicine';
+
+  @override
+  String get catIconStudy => 'Study';
+
+  @override
+  String get catIconBook => 'Book';
+
+  @override
+  String get catIconLanguage => 'Language';
+
+  @override
+  String get catIconWork => 'Work';
+
+  @override
+  String get catIconComputer => 'Computer';
+
+  @override
+  String get catIconSavings => 'Savings';
+
+  @override
+  String get catIconHome => 'Home';
+
+  @override
+  String get catIconCleaning => 'Cleaning';
+
+  @override
+  String get catIconFamily => 'Family';
+
+  @override
+  String get catIconPets => 'Pets';
+
+  @override
+  String get catIconMusic => 'Music';
+
+  @override
+  String get catIconArt => 'Art';
+
+  @override
+  String get catIconNature => 'Nature';
+
+  @override
+  String get catIconOther => 'Other';
 }

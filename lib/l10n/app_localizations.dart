@@ -1693,6 +1693,198 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'All data erased'**
   String get deleteAllDone;
+
+  /// No description provided for @allDoneForToday.
+  ///
+  /// In en, this message translates to:
+  /// **'All done for today'**
+  String get allDoneForToday;
+
+  /// No description provided for @welcomePageOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {n} of 3'**
+  String welcomePageOf(int n);
+
+  /// No description provided for @condition.
+  ///
+  /// In en, this message translates to:
+  /// **'Condition'**
+  String get condition;
+
+  /// No description provided for @scoreHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Score blends your whole history; recent days count more, so one missed day moves it only a little.'**
+  String get scoreHelper;
+
+  /// No description provided for @scoreNewHabit.
+  ///
+  /// In en, this message translates to:
+  /// **'Your score grows as you record days. Recent days count more.'**
+  String get scoreNewHabit;
+
+  /// No description provided for @chartEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Record a few days to see the chart.'**
+  String get chartEmpty;
+
+  /// No description provided for @iphoneAlarmNote.
+  ///
+  /// In en, this message translates to:
+  /// **'On iPhone, alarms arrive as time-sensitive notifications.'**
+  String get iphoneAlarmNote;
+
+  /// No description provided for @moveUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Move up'**
+  String get moveUp;
+
+  /// No description provided for @moveDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Move down'**
+  String get moveDown;
+
+  /// No description provided for @catIconHeart.
+  ///
+  /// In en, this message translates to:
+  /// **'Heart'**
+  String get catIconHeart;
+
+  /// No description provided for @catIconDumbbell.
+  ///
+  /// In en, this message translates to:
+  /// **'Dumbbell'**
+  String get catIconDumbbell;
+
+  /// No description provided for @catIconRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Running'**
+  String get catIconRunning;
+
+  /// No description provided for @catIconMeditation.
+  ///
+  /// In en, this message translates to:
+  /// **'Meditation'**
+  String get catIconMeditation;
+
+  /// No description provided for @catIconSpa.
+  ///
+  /// In en, this message translates to:
+  /// **'Spa'**
+  String get catIconSpa;
+
+  /// No description provided for @catIconWater.
+  ///
+  /// In en, this message translates to:
+  /// **'Glass of water'**
+  String get catIconWater;
+
+  /// No description provided for @catIconFood.
+  ///
+  /// In en, this message translates to:
+  /// **'Food'**
+  String get catIconFood;
+
+  /// No description provided for @catIconSleep.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep'**
+  String get catIconSleep;
+
+  /// No description provided for @catIconMedicine.
+  ///
+  /// In en, this message translates to:
+  /// **'Medicine'**
+  String get catIconMedicine;
+
+  /// No description provided for @catIconStudy.
+  ///
+  /// In en, this message translates to:
+  /// **'Study'**
+  String get catIconStudy;
+
+  /// No description provided for @catIconBook.
+  ///
+  /// In en, this message translates to:
+  /// **'Book'**
+  String get catIconBook;
+
+  /// No description provided for @catIconLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get catIconLanguage;
+
+  /// No description provided for @catIconWork.
+  ///
+  /// In en, this message translates to:
+  /// **'Work'**
+  String get catIconWork;
+
+  /// No description provided for @catIconComputer.
+  ///
+  /// In en, this message translates to:
+  /// **'Computer'**
+  String get catIconComputer;
+
+  /// No description provided for @catIconSavings.
+  ///
+  /// In en, this message translates to:
+  /// **'Savings'**
+  String get catIconSavings;
+
+  /// No description provided for @catIconHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get catIconHome;
+
+  /// No description provided for @catIconCleaning.
+  ///
+  /// In en, this message translates to:
+  /// **'Cleaning'**
+  String get catIconCleaning;
+
+  /// No description provided for @catIconFamily.
+  ///
+  /// In en, this message translates to:
+  /// **'Family'**
+  String get catIconFamily;
+
+  /// No description provided for @catIconPets.
+  ///
+  /// In en, this message translates to:
+  /// **'Pets'**
+  String get catIconPets;
+
+  /// No description provided for @catIconMusic.
+  ///
+  /// In en, this message translates to:
+  /// **'Music'**
+  String get catIconMusic;
+
+  /// No description provided for @catIconArt.
+  ///
+  /// In en, this message translates to:
+  /// **'Art'**
+  String get catIconArt;
+
+  /// No description provided for @catIconNature.
+  ///
+  /// In en, this message translates to:
+  /// **'Nature'**
+  String get catIconNature;
+
+  /// No description provided for @catIconOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get catIconOther;
 }
 
 class _AppLocalizationsDelegate

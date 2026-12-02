@@ -88,6 +88,7 @@ void main() {
     final db = await pumpApp(tester, secrets: secrets);
     await openSettings(tester);
     await tester.scrollUntilVisible(find.text('Khóa bằng mã PIN'), 200);
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Khóa bằng mã PIN'));
     await settle(tester);
     expect(find.text('Đặt mã PIN 4 số'), findsOneWidget);
@@ -333,6 +334,7 @@ void main() {
 
       await openSettings(tester);
       await tester.scrollUntilVisible(find.text('Khóa bằng mã PIN'), 200);
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Khóa bằng mã PIN'));
       await settle(tester);
       await enterPin(tester, '1357');
