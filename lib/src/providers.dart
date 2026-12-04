@@ -195,6 +195,13 @@ final dayItemsProvider = StreamProvider<List<DayItem>>(
       ),
 );
 
+/// Trạng thái 7 ngày của tuần bắt đầu từ [start], cho dải ngày ở Hôm nay.
+final weekSummaryProvider = StreamProvider.family<List<DaySummary>, DateTime>(
+  (ref, start) => ref
+      .watch(dayRepositoryProvider)
+      .watchWeek(start, today: ref.watch(todayProvider)),
+);
+
 /// Bộ lọc đang chọn ở màn Việc (AC-16).
 class TaskFilterNotifier extends Notifier<TaskFilter> {
   @override

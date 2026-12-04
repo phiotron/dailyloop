@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../data/database.dart';
 import '../../l10n_names.dart';
 import '../../providers.dart';
 import '../../ui/category_style.dart';
+import '../../ui/sheet_header.dart';
+import '../../ui/theme/theme.dart';
 
 /// Quản lý danh mục: thêm, sửa tên, icon, màu, xóa (AC-31).
 class CategoriesScreen extends ConsumerWidget {
@@ -16,27 +20,93 @@ class CategoriesScreen extends ConsumerWidget {
     final l = AppLocalizations.of(context);
     final categories =
         ref.watch(categoriesProvider).value ?? const <Category>[];
+    final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(l.categories)),
-      body: ListView(
-        padding: const EdgeInsets.only(bottom: 88),
-        children: [
-          for (final c in categories)
-            ListTile(
-              key: ValueKey(c.id),
-              minTileHeight: 56,
-              leading: CategoryAvatar(category: c),
-              title: Text(categoryLabel(l, c)),
-              onTap: () => showCategoryEditor(context, category: c),
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(4, 4, OrbidaySpace.x5, 0),
+              child: Row(
+                children: [
+                  IconButton(
+                    icon: const Icon(Symbols.arrow_back_rounded),
+                    tooltip: MaterialLocalizations.of(
+                      context,
+                    ).backButtonTooltip,
+                    onPressed: () => context.pop(),
+                  ),
+                  const SizedBox(width: 4),
+                  Expanded(
+                    child: Semantics(
+                      header: true,
+                      child: Text(
+                        l.categories,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.headlineSmall,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
-        ],
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.only(
+                  top: OrbidaySpace.x2,
+                  bottom: 96,
+                ),
+                children: [
+                  for (final c in categories) ...[
+                    InkWell(
+                      key: ValueKey(c.id),
+                      onTap: () => showCategoryEditor(context, category: c),
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(
+                          OrbidaySpace.x5,
+                          OrbidaySpace.x2,
+                          OrbidaySpace.x2,
+                          OrbidaySpace.x2,
+                        ),
+                        child: Row(
+                          children: [
+                            CategoryAvatar(category: c, size: 48),
+                            const SizedBox(width: OrbidaySpace.x4),
+                            Expanded(
+                              child: Text(
+                                categoryLabel(l, c),
+                                style: theme.textTheme.titleLarge,
+                              ),
+                            ),
+                            Icon(
+                              Symbols.chevron_right_rounded,
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const Divider(
+                      height: 1,
+                      indent: 84,
+                      endIndent: OrbidaySpace.x5,
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
       floatingActionButton: FloatingActionButton(
         // Mỗi tab có nút + riêng; tắt hero để không trùng khi mở màn mới.
         heroTag: null,
         tooltip: l.addCategory,
         onPressed: () => showCategoryEditor(context),
-        child: const Icon(Icons.add),
+        child: const Icon(Symbols.add_rounded, size: 28),
       ),
     );
   }
@@ -174,84 +244,128 @@ class _CategoryEditorState extends ConsumerState<_CategoryEditor> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final editing = widget.category != null;
+    final theme = Theme.of(context);
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+      padding: const EdgeInsets.only(bottom: 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            editing ? l.editCategory : l.addCategory,
-            style: Theme.of(context).textTheme.titleLarge,
+          SheetHeader(
+            title: editing ? l.editCategory : l.addCategory,
+            closeTooltip: l.cancel,
+            onClose: () => Navigator.pop(context),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              OrbidaySpace.x5,
+              0,
+              OrbidaySpace.x5,
+              0,
+            ),
+            child: TextField(
+              controller: _name,
+              maxLength: 40,
+              decoration: InputDecoration(labelText: l.name, errorText: _error),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              OrbidaySpace.x5,
+              OrbidaySpace.x3,
+              OrbidaySpace.x5,
+              0,
+            ),
+            child: Text(l.icon, style: theme.textTheme.titleMedium),
           ),
           const SizedBox(height: 8),
-          TextField(
-            controller: _name,
-            maxLength: 40,
-            decoration: InputDecoration(labelText: l.name, errorText: _error),
-          ),
-          Text(l.icon, style: Theme.of(context).textTheme.titleSmall),
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 4,
-            runSpacing: 4,
-            children: [
-              for (final MapEntry(:key, :value) in categoryIcons.entries)
-                IconButton(
-                  isSelected: key == _icon,
-                  style: IconButton.styleFrom(
-                    minimumSize: const Size(48, 48),
-                    backgroundColor: key == _icon ? Color(_color) : null,
-                    foregroundColor: key == _icon ? Colors.white : null,
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: OrbidaySpace.x5),
+            child: Wrap(
+              spacing: 4,
+              runSpacing: 4,
+              children: [
+                for (final MapEntry(:key, :value) in categoryIcons.entries)
+                  IconButton(
+                    isSelected: key == _icon,
+                    style: IconButton.styleFrom(
+                      minimumSize: const Size(48, 48),
+                      backgroundColor: key == _icon ? Color(_color) : null,
+                      foregroundColor: key == _icon ? Colors.white : null,
+                    ),
+                    tooltip: key,
+                    icon: Icon(value),
+                    onPressed: () => setState(() => _icon = key),
                   ),
-                  tooltip: key,
-                  icon: Icon(value),
-                  onPressed: () => setState(() => _icon = key),
-                ),
-            ],
+              ],
+            ),
           ),
           const SizedBox(height: 16),
-          Text(l.color, style: Theme.of(context).textTheme.titleSmall),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: OrbidaySpace.x5),
+            child: Text(l.color, style: theme.textTheme.titleMedium),
+          ),
           const SizedBox(height: 8),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (final c in categoryColors)
-                Semantics(
-                  button: true,
-                  selected: c == _color,
-                  label: '${l.color} #${(c & 0xFFFFFF).toRadixString(16)}',
-                  child: InkResponse(
-                    onTap: () => setState(() => _color = c),
-                    child: Container(
-                      width: 48,
-                      height: 48,
-                      decoration: BoxDecoration(
-                        color: Color(c),
-                        shape: BoxShape.circle,
-                        border: c == _color
-                            ? Border.all(
-                                color: Theme.of(context).colorScheme.onSurface,
-                                width: 3,
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: OrbidaySpace.x5),
+            child: Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final c in categoryColors)
+                  Semantics(
+                    button: true,
+                    selected: c == _color,
+                    label: '${l.color} #${(c & 0xFFFFFF).toRadixString(16)}',
+                    child: InkResponse(
+                      onTap: () => setState(() => _color = c),
+                      child: Container(
+                        width: 48,
+                        height: 48,
+                        decoration: BoxDecoration(
+                          color: Color(c),
+                          shape: BoxShape.circle,
+                          border: c == _color
+                              ? Border.all(
+                                  color: theme.colorScheme.onSurface,
+                                  width: 3,
+                                )
+                              : null,
+                        ),
+                        child: c == _color
+                            ? const Icon(
+                                Symbols.check_rounded,
+                                color: Colors.white,
                               )
                             : null,
                       ),
-                      child: c == _color
-                          ? const Icon(Icons.check, color: Colors.white)
-                          : null,
                     ),
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
           const SizedBox(height: 24),
-          Row(
-            children: [
-              if (editing)
-                TextButton(onPressed: _delete, child: Text(l.deleteCategory)),
-              const Spacer(),
-              FilledButton(onPressed: _save, child: Text(l.save)),
-            ],
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: OrbidaySpace.x5),
+            child: Row(
+              children: [
+                if (editing)
+                  TextButton(
+                    onPressed: _delete,
+                    style: TextButton.styleFrom(
+                      foregroundColor: theme.colorScheme.error,
+                    ),
+                    child: Text(l.deleteCategory),
+                  ),
+                const Spacer(),
+                FilledButton(
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size(96, OrbidaySize.buttonH),
+                  ),
+                  onPressed: _save,
+                  child: Text(l.save),
+                ),
+              ],
+            ),
           ),
         ],
       ),

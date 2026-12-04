@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../data/dates.dart';
@@ -19,6 +20,7 @@ class MonthCalendar extends StatelessWidget {
     required this.onDayTap,
     this.weekStart = DateTime.monday,
     this.firstMonth,
+    this.title,
   });
 
   /// Một ngày bất kỳ trong tháng đang xem (UTC).
@@ -33,6 +35,9 @@ class MonthCalendar extends StatelessWidget {
 
   /// Tháng sớm nhất cho phép lùi tới (tháng của ngày bắt đầu); null là không giới hạn.
   final DateTime? firstMonth;
+
+  /// Tiêu đề bên trái dòng chọn tháng; null thì chỉ hiện tên tháng ở giữa.
+  final String? title;
 
   DateTime get _first => DateTime.utc(month.year, month.month, 1);
 
@@ -68,13 +73,30 @@ class MonthCalendar extends StatelessWidget {
         children: [
           Row(
             children: [
+              if (title != null)
+                Expanded(
+                  child: Text(title!, style: theme.textTheme.titleLarge),
+                )
+              else
+                const Spacer(),
               IconButton(
-                icon: const Icon(Icons.chevron_left),
+                icon: const Icon(Symbols.chevron_left_rounded),
                 tooltip: l.prevMonth,
                 onPressed: canGoBack ? () => _go(-1) : null,
               ),
-              Expanded(
-                child: Semantics(
+              if (title == null)
+                Expanded(
+                  child: Semantics(
+                    header: true,
+                    child: Text(
+                      DateFormat.yMMMM(locale).format(first),
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.titleMedium,
+                    ),
+                  ),
+                )
+              else
+                Semantics(
                   header: true,
                   child: Text(
                     DateFormat.yMMMM(locale).format(first),
@@ -82,9 +104,8 @@ class MonthCalendar extends StatelessWidget {
                     style: theme.textTheme.titleMedium,
                   ),
                 ),
-              ),
               IconButton(
-                icon: const Icon(Icons.chevron_right),
+                icon: const Icon(Symbols.chevron_right_rounded),
                 tooltip: l.nextMonth,
                 onPressed: () => _go(1),
               ),
@@ -117,7 +138,6 @@ class MonthCalendar extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 8),
-          _Legend(),
         ],
       ),
     );
@@ -147,27 +167,27 @@ class MonthCalendar extends StatelessWidget {
       Color iconColor,
     ) = switch (status) {
       DayStatus.achieved => (
-        scheme.primary,
-        scheme.onPrimary,
-        Icons.check,
-        scheme.onPrimary,
+        scheme.primaryContainer,
+        scheme.onPrimaryContainer,
+        Symbols.check_rounded,
+        scheme.onPrimaryContainer,
       ),
       DayStatus.missed => (
         scheme.errorContainer,
         scheme.onErrorContainer,
-        Icons.close,
+        Symbols.close_rounded,
         scheme.onErrorContainer,
       ),
       DayStatus.skipped => (
         scheme.surfaceContainerHighest,
         scheme.onSurface,
-        Icons.redo,
+        Symbols.redo_rounded,
         scheme.onSurfaceVariant,
       ),
       DayStatus.pending => (
         null,
         scheme.onSurface,
-        Icons.more_horiz,
+        Symbols.progress_activity_rounded,
         scheme.primary,
       ),
       DayStatus.notDue => (
@@ -227,30 +247,3 @@ class MonthCalendar extends StatelessWidget {
   }
 }
 
-/// Chú thích các trạng thái, bằng chữ lẫn biểu tượng.
-class _Legend extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context);
-    final scheme = Theme.of(context).colorScheme;
-    Widget item(IconData icon, Color color, String text) => Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(icon, size: 16, color: color),
-        const SizedBox(width: 4),
-        Text(text, style: Theme.of(context).textTheme.bodySmall),
-      ],
-    );
-    return ExcludeSemantics(
-      child: Wrap(
-        spacing: 16,
-        runSpacing: 4,
-        children: [
-          item(Icons.check_circle, scheme.primary, l.achieved),
-          item(Icons.cancel, scheme.error, l.notAchieved),
-          item(Icons.redo, scheme.onSurfaceVariant, l.skipped),
-        ],
-      ),
-    );
-  }
-}

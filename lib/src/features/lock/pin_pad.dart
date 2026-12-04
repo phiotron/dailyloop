@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import '../../../l10n/app_localizations.dart';
+import '../../ui/theme/theme.dart';
 
 /// Nhập mã PIN 4 số bằng bàn phím của app; đủ 4 số thì gọi [onCompleted].
 class PinPad extends StatefulWidget {
@@ -24,6 +26,8 @@ class PinPad extends StatefulWidget {
 }
 
 class _PinPadState extends State<PinPad> {
+  static const _keyH = 64.0;
+
   String _pin = '';
   bool _busy = false;
 
@@ -48,82 +52,123 @@ class _PinPadState extends State<PinPad> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final scheme = Theme.of(context).colorScheme;
-    Widget key(String k, {String? label}) => Expanded(
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+
+    Widget key(String k, {String? label, IconData? icon}) => Expanded(
       child: Padding(
-        padding: const EdgeInsets.all(6),
-        child: k.isEmpty
-            ? const SizedBox(height: 64)
+        padding: const EdgeInsets.all(OrbidaySpace.x1),
+        child: k.isEmpty && icon == null
+            ? const SizedBox(height: _keyH)
             : TextButton(
                 style: TextButton.styleFrom(
-                  minimumSize: const Size.fromHeight(64),
+                  minimumSize: const Size.fromHeight(_keyH),
+                  padding: EdgeInsets.zero,
                   backgroundColor: scheme.surfaceContainerHighest,
-                  shape: const StadiumBorder(),
+                  foregroundColor: scheme.onSurface,
+                  shape: const CircleBorder(),
+                  textStyle: OrbidayText.titleNum,
                 ),
                 onPressed: () => _press(k),
-                child: Text(
-                  k,
-                  semanticsLabel: label ?? l.digit(k),
-                  style: Theme.of(context).textTheme.headlineSmall,
-                ),
+                child: icon != null
+                    ? Icon(icon, size: 26, semanticLabel: label)
+                    : Text(
+                        k,
+                        semanticsLabel: label ?? l.digit(k),
+                        style: OrbidayText.titleNum.copyWith(
+                          color: scheme.onSurface,
+                        ),
+                      ),
               ),
       ),
     );
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(
-          widget.title,
-          style: Theme.of(context).textTheme.headlineSmall,
-          textAlign: TextAlign.center,
-        ),
-        if (widget.message != null)
-          Padding(
-            padding: const EdgeInsets.all(8),
-            child: Text(widget.message!, textAlign: TextAlign.center),
-          ),
-        const SizedBox(height: 16),
-        Semantics(
-          liveRegion: true,
-          label: l.pinProgress(_pin.length),
-          excludeSemantics: true,
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              for (var i = 0; i < 4; i++)
-                Container(
-                  margin: const EdgeInsets.all(8),
-                  width: 16,
-                  height: 16,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: i < _pin.length ? scheme.primary : null,
-                    border: Border.all(color: scheme.outline, width: 2),
+
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 320),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Semantics(
+              header: true,
+              child: Text(
+                widget.title,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.headlineSmall,
+              ),
+            ),
+            if (widget.message != null)
+              Padding(
+                padding: const EdgeInsets.only(top: OrbidaySpace.x2),
+                child: Text(
+                  widget.message!,
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: scheme.onSurfaceVariant,
                   ),
                 ),
-            ],
-          ),
-        ),
-        SizedBox(
-          height: 24,
-          child: widget.error == null
-              ? null
-              : Text(widget.error!, style: TextStyle(color: scheme.error)),
-        ),
-        for (final row in const [
-          ['1', '2', '3'],
-          ['4', '5', '6'],
-          ['7', '8', '9'],
-        ])
-          Row(children: [for (final k in row) key(k)]),
-        Row(
-          children: [
-            key(''),
-            key('0'),
-            key('⌫', label: l.keypadBackspace),
+              ),
+            const SizedBox(height: OrbidaySpace.x5),
+            Semantics(
+              liveRegion: true,
+              label: l.pinProgress(_pin.length),
+              excludeSemantics: true,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  for (var i = 0; i < 4; i++)
+                    Container(
+                      margin: const EdgeInsets.symmetric(horizontal: 8),
+                      width: 18,
+                      height: 18,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: i < _pin.length ? scheme.primary : null,
+                        border: Border.all(
+                          color: i < _pin.length
+                              ? scheme.primary
+                              : scheme.outline,
+                          width: 2,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.only(top: OrbidaySpace.x2),
+              child: widget.error == null
+                  ? const SizedBox(height: 28)
+                  : Text(
+                      widget.error!,
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: scheme.error,
+                      ),
+                    ),
+            ),
+            const SizedBox(height: OrbidaySpace.x2),
+            for (final row in const [
+              ['1', '2', '3'],
+              ['4', '5', '6'],
+              ['7', '8', '9'],
+            ])
+              Row(children: [for (final k in row) key(k)]),
+            Row(
+              children: [
+                key(''),
+                key('0'),
+                key(
+                  '⌫',
+                  label: l.keypadBackspace,
+                  icon: Symbols.backspace_rounded,
+                ),
+              ],
+            ),
           ],
         ),
-      ],
+      ),
     );
   }
 }

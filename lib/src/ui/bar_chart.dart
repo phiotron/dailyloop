@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 /// Một cột của biểu đồ.
@@ -104,6 +106,8 @@ class _BarPainter extends CustomPainter {
     final line = Paint()
       ..color = targetColor
       ..strokeWidth = 2;
+    const dash = 5.0;
+    const dashGap = 4.0;
     for (final (i, b) in bars.indexed) {
       final x = i * slot + gap / 2;
       if (b.ghost != null && b.ghost! > 0) {
@@ -126,12 +130,16 @@ class _BarPainter extends CustomPainter {
       }
       final t = b.target;
       if (t != null && t > 0) {
-        // Vạch mục tiêu kéo hết ô của cột để các cột liền nhau nối thành đường.
-        canvas.drawLine(
-          Offset(i * slot, y(t)),
-          Offset((i + 1) * slot, y(t)),
-          line,
-        );
+        // Vạch mục tiêu kéo hết ô của cột, đứt nét như bản thiết kế.
+        var x0 = i * slot;
+        while (x0 < (i + 1) * slot) {
+          canvas.drawLine(
+            Offset(x0, y(t)),
+            Offset(math.min(x0 + dash, (i + 1) * slot), y(t)),
+            line,
+          );
+          x0 += dash + dashGap;
+        }
       }
     }
   }

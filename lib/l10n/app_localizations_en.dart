@@ -308,6 +308,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get archivedMessage => 'Archived';
 
   @override
+  String get archivedHint =>
+      'Archived habits keep their history. Restore one to see it on Today again.';
+
+  @override
   String get deleteHabitConfirm => 'Delete this habit and all its history?';
 
   @override
@@ -926,6 +930,39 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get moveDown => 'Move down';
+
+  @override
+  String tasksCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tasks',
+      one: '1 task',
+      zero: 'No tasks',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get moreActions => 'More actions';
+
+  @override
+  String doneSection(int count) {
+    return 'Done · $count';
+  }
+
+  @override
+  String get newBadge => 'NEW';
+
+  @override
+  String checklistDoneWhen(int count) {
+    return 'Done when at least $count items';
+  }
+
+  @override
+  String chartMax(String value) {
+    return 'max $value';
+  }
 
   @override
   String get catIconHeart => 'Heart';

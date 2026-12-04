@@ -3,29 +3,34 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:padding="12dp"
+    android:padding="16dp"
     android:background="@drawable/widget_bg">
     <LinearLayout
         android:id="@+id/header"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
-        android:paddingBottom="6dp">
+        android:gravity="center_vertical"
+        android:paddingBottom="8dp">
         <TextView
             android:id="@+id/title"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:textColor="@color/widget_text"
-            android:textSize="16sp"
+            android:textSize="17sp"
             android:textStyle="bold"
-            android:maxLines="1" />
+            android:fontFamily="sans-serif-medium"
+            android:maxLines="1"
+            android:ellipsize="end" />
         <TextView
             android:id="@+id/summary"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:textColor="@color/widget_text_dim"
+            android:textColor="@color/widget_accent"
             android:textSize="13sp"
+            android:textStyle="bold"
+            android:fontFamily="sans-serif-medium"
             android:maxLines="1" />
     </LinearLayout>
     <ListView
@@ -33,5 +38,6 @@
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:divider="@null" />
+        android:divider="@color/widget_outline"
+        android:dividerHeight="1dp" />
 </LinearLayout>

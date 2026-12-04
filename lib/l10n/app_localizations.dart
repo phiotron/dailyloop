@@ -668,6 +668,12 @@ abstract class AppLocalizations {
   /// **'Archived'**
   String get archivedMessage;
 
+  /// No description provided for @archivedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Archived habits keep their history. Restore one to see it on Today again.'**
+  String get archivedHint;
+
   /// No description provided for @deleteHabitConfirm.
   ///
   /// In en, this message translates to:
@@ -1747,6 +1753,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Move down'**
   String get moveDown;
+
+  /// No description provided for @tasksCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No tasks} =1{1 task} other{{count} tasks}}'**
+  String tasksCount(int count);
+
+  /// No description provided for @moreActions.
+  ///
+  /// In en, this message translates to:
+  /// **'More actions'**
+  String get moreActions;
+
+  /// No description provided for @doneSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Done · {count}'**
+  String doneSection(int count);
+
+  /// No description provided for @newBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'NEW'**
+  String get newBadge;
+
+  /// No description provided for @checklistDoneWhen.
+  ///
+  /// In en, this message translates to:
+  /// **'Done when at least {count} items'**
+  String checklistDoneWhen(int count);
+
+  /// No description provided for @chartMax.
+  ///
+  /// In en, this message translates to:
+  /// **'max {value}'**
+  String chartMax(String value);
 
   /// No description provided for @catIconHeart.
   ///

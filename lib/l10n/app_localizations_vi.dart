@@ -308,6 +308,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get archivedMessage => 'Đã lưu trữ';
 
   @override
+  String get archivedHint =>
+      'Thói quen đã lưu trữ vẫn giữ lịch sử. Khôi phục để thấy lại ở màn Hôm nay.';
+
+  @override
   String get deleteHabitConfirm => 'Xóa thói quen này cùng toàn bộ lịch sử?';
 
   @override
@@ -906,6 +910,38 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get moveDown => 'Chuyển xuống';
+
+  @override
+  String tasksCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count việc',
+      zero: 'Không có việc nào',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get moreActions => 'Thao tác khác';
+
+  @override
+  String doneSection(int count) {
+    return 'Đã xong · $count';
+  }
+
+  @override
+  String get newBadge => 'MỚI';
+
+  @override
+  String checklistDoneWhen(int count) {
+    return 'Xong khi ít nhất $count mục';
+  }
+
+  @override
+  String chartMax(String value) {
+    return 'tối đa $value';
+  }
 
   @override
   String get catIconHeart => 'Trái tim';

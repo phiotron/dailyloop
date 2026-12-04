@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import '../../l10n/app_localizations.dart';
 import 'bar_chart.dart';
@@ -14,6 +15,7 @@ class ChartSection extends StatelessWidget {
     required this.rows,
     required this.valueHeader,
     required this.maxText,
+    this.conditionText,
     this.firstLabel,
     this.lastLabel,
   });
@@ -29,6 +31,9 @@ class ChartSection extends StatelessWidget {
 
   /// Giá trị lớn nhất bằng chữ, hiện ở góc trên trái.
   final String maxText;
+
+  /// Mục tiêu / điều kiện bằng chữ, hiện ở góc trên phải.
+  final String? conditionText;
   final String? firstLabel;
   final String? lastLabel;
 
@@ -36,14 +41,34 @@ class ChartSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final small = theme.textTheme.bodySmall?.copyWith(
-      color: theme.colorScheme.onSurfaceVariant,
+    final scheme = theme.colorScheme;
+    final small = theme.textTheme.bodyMedium?.copyWith(
+      color: scheme.onSurfaceVariant,
     );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(maxText, style: small),
-        const SizedBox(height: 4),
+        Row(
+          children: [
+            Expanded(child: Text(maxText, style: small)),
+            if (conditionText != null) ...[
+              Icon(
+                Symbols.flag_rounded,
+                size: 17,
+                color: scheme.onSurfaceVariant,
+              ),
+              const SizedBox(width: 4),
+              Flexible(
+                child: Text(
+                  conditionText!,
+                  style: small,
+                  textAlign: TextAlign.end,
+                ),
+              ),
+            ],
+          ],
+        ),
+        const SizedBox(height: 8),
         BarChart(
           bars: bars,
           semanticsLabel: l.chartSummary(bars.length, maxText),
@@ -62,18 +87,51 @@ class ChartSection extends StatelessWidget {
             ),
           ],
         ),
+        const SizedBox(height: 4),
         ExpansionTile(
           tilePadding: EdgeInsets.zero,
-          title: Text(l.chartTable),
+          shape: const Border(),
+          collapsedShape: const Border(),
+          leading: Icon(Symbols.table_chart_rounded, color: scheme.primary),
+          title: Text(
+            l.chartTable,
+            style: theme.textTheme.titleMedium?.copyWith(color: scheme.primary),
+          ),
           children: [
+            Padding(
+              padding: const EdgeInsets.only(bottom: 4),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      l.tableDate,
+                      style: theme.textTheme.labelLarge?.copyWith(
+                        color: scheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ),
+                  Text(
+                    valueHeader,
+                    style: theme.textTheme.labelLarge?.copyWith(
+                      color: scheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const Divider(height: 1),
             for (final (i, label) in labels.indexed)
               MergeSemantics(
-                child: ListTile(
-                  dense: true,
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(label),
-                  trailing: Text(rows[i]),
-                  subtitle: i == 0 ? Text(valueHeader) : null,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(label, style: theme.textTheme.bodyLarge),
+                      ),
+                      Text(rows[i], style: theme.textTheme.bodyLarge),
+                    ],
+                  ),
                 ),
               ),
           ],

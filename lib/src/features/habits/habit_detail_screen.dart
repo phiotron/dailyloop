@@ -1,7 +1,10 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../data/database.dart';
@@ -11,6 +14,7 @@ import '../../providers.dart';
 import '../../ui/bar_chart.dart';
 import '../../ui/chart_section.dart';
 import '../../ui/month_calendar.dart';
+import '../../ui/theme/theme.dart';
 import '../today/day_item_tile.dart';
 
 String _number(double v) =>
@@ -100,12 +104,12 @@ class _HabitDetailScreenState extends ConsumerState<HabitDetailScreen> {
         actions: [
           if (a.evaluation == Evaluation.duration)
             IconButton(
-              icon: const Icon(Icons.timer_outlined),
+              icon: const Icon(Symbols.timer_rounded),
               tooltip: l.pomodoroStartTimer,
               onPressed: () => context.push('/pomodoro?habit=${a.id}'),
             ),
           IconButton(
-            icon: const Icon(Icons.edit_outlined),
+            icon: const Icon(Symbols.edit_rounded),
             tooltip: l.edit,
             onPressed: () => context.push('/habits/${a.id}/edit'),
           ),
@@ -114,43 +118,58 @@ class _HabitDetailScreenState extends ConsumerState<HabitDetailScreen> {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
         children: [
-          _StreakCards(stats: stats),
-          const SizedBox(height: 16),
-          _Rates(stats: stats),
-          const SizedBox(height: 24),
-          _SectionTitle(l.calendar),
-          MonthCalendar(
-            month: month,
-            today: today,
-            weekStart: weekStart,
-            firstMonth: first,
-            statusOf: (d) => dayStatus(h, d, today),
-            onMonthChanged: (m) => setState(() => _month = m),
-            onDayTap: (d) => _record(h, d),
+          _ScoreCard(stats: stats),
+          const SizedBox(height: 12),
+          _RatesCard(stats: stats),
+          const SizedBox(height: 12),
+          _Card(
+            padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+            child: MonthCalendar(
+              title: l.calendar,
+              month: month,
+              today: today,
+              weekStart: weekStart,
+              firstMonth: first,
+              statusOf: (d) => dayStatus(h, d, today),
+              onMonthChanged: (m) => setState(() => _month = m),
+              onDayTap: (d) => _record(h, d),
+            ),
           ),
           if (a.evaluation == Evaluation.quantity ||
               a.evaluation == Evaluation.duration) ...[
-            const SizedBox(height: 24),
-            _SectionTitle(
-              a.evaluation == Evaluation.duration
-                  ? l.evalDuration
-                  : l.evalQuantity,
-            ),
-            SegmentedButton<bool>(
-              showSelectedIcon: false,
-              segments: [
-                ButtonSegment(value: false, label: Text(l.chartByDay)),
-                ButtonSegment(value: true, label: Text(l.chartByWeek)),
-              ],
-              selected: {_byWeek},
-              onSelectionChanged: (s) => setState(() => _byWeek = s.single),
-            ),
             const SizedBox(height: 12),
-            _ValueChart(
-              h: h,
-              today: today,
-              weekStart: weekStart,
-              byWeek: _byWeek,
+            _Card(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(a.name, style: Theme.of(context).textTheme.titleLarge),
+                  const SizedBox(height: 12),
+                  SegmentedButton<bool>(
+                    showSelectedIcon: false,
+                    expandedInsets: EdgeInsets.zero,
+                    segments: [
+                      ButtonSegment(
+                        value: false,
+                        label: Text(l.chartByDay),
+                      ),
+                      ButtonSegment(
+                        value: true,
+                        label: Text(l.chartByWeek),
+                      ),
+                    ],
+                    selected: {_byWeek},
+                    onSelectionChanged: (s) =>
+                        setState(() => _byWeek = s.single),
+                  ),
+                  const SizedBox(height: 16),
+                  _ValueChart(
+                    h: h,
+                    today: today,
+                    weekStart: weekStart,
+                    byWeek: _byWeek,
+                  ),
+                ],
+              ),
             ),
           ],
         ],
@@ -159,27 +178,25 @@ class _HabitDetailScreenState extends ConsumerState<HabitDetailScreen> {
   }
 }
 
-class _SectionTitle extends StatelessWidget {
-  const _SectionTitle(this.text);
+class _Card extends StatelessWidget {
+  const _Card({required this.child, this.padding});
 
-  final String text;
+  final Widget child;
+  final EdgeInsetsGeometry? padding;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: 8),
-    child: Semantics(
-      header: true,
-      child: Text(
-        text,
-        style: Theme.of(context).textTheme.titleSmall
-            ?.copyWith(color: Theme.of(context).colorScheme.primary),
-      ),
+  Widget build(BuildContext context) => Container(
+    padding: padding ?? const EdgeInsets.all(OrbidaySpace.x4),
+    decoration: BoxDecoration(
+      color: Theme.of(context).colorScheme.surfaceContainerLow,
+      borderRadius: BorderRadius.circular(OrbidayRadius.lg),
     ),
+    child: child,
   );
 }
 
-class _StreakCards extends StatelessWidget {
-  const _StreakCards({required this.stats});
+class _ScoreCard extends StatelessWidget {
+  const _ScoreCard({required this.stats});
 
   final HabitStats stats;
 
@@ -192,25 +209,122 @@ class _StreakCards extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    Widget card(IconData icon, String label, String value) => Expanded(
-      child: MergeSemantics(
-        child: Card(
-          margin: const EdgeInsets.symmetric(horizontal: 4),
-          child: Padding(
-            padding: const EdgeInsets.all(12),
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final helper = stats.rateAll == null ? l.scoreNewHabit : l.scoreHelper;
+    return _Card(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              _ScoreRing(score: stats.score),
+              const SizedBox(width: OrbidaySpace.x5),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _StreakLine(
+                      icon: Symbols.local_fire_department_rounded,
+                      label: l.streakCurrent,
+                      value: _unit(l, stats.currentStreak),
+                    ),
+                    const SizedBox(height: 14),
+                    _StreakLine(
+                      icon: Symbols.emoji_events_rounded,
+                      label: l.streakLongest,
+                      value: _unit(l, stats.longestStreak),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: OrbidaySpace.x4),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(
+                Symbols.info_rounded,
+                size: 20,
+                color: scheme.onSurfaceVariant,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text.rich(
+                  TextSpan(
+                    children: [
+                      TextSpan(text: '$helper '),
+                      WidgetSpan(
+                        alignment: PlaceholderAlignment.middle,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 6,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: scheme.tertiaryContainer,
+                            borderRadius: BorderRadius.circular(OrbidayRadius.xs),
+                          ),
+                          child: Text(
+                            l.newBadge,
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              color: scheme.onTertiaryContainer,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ScoreRing extends StatelessWidget {
+  const _ScoreRing({required this.score});
+
+  final int score;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final l = AppLocalizations.of(context);
+    return Semantics(
+      label: '${l.habitScore}: $score/100',
+      excludeSemantics: true,
+      child: SizedBox.square(
+        dimension: 116,
+        child: CustomPaint(
+          painter: _ScorePainter(
+            progress: (score / 100).clamp(0.0, 1.0),
+            track: scheme.tertiaryContainer,
+            arc: scheme.tertiary,
+          ),
+          child: Center(
             child: Column(
+              mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(icon, color: Theme.of(context).colorScheme.primary),
-                const SizedBox(height: 4),
                 Text(
-                  value,
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.titleMedium,
+                  '$score',
+                  style: OrbidayText.headlineNum.copyWith(
+                    color: scheme.onSurface,
+                  ),
                 ),
                 Text(
-                  label,
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.bodySmall,
+                  '${l.habitScore} · /100',
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ),
                 ),
               ],
             ),
@@ -218,70 +332,147 @@ class _StreakCards extends StatelessWidget {
         ),
       ),
     );
+  }
+}
 
-    // IntrinsicHeight: trong danh sách cuộn chiều cao không bị chặn, nên
-    // `stretch` phải có chiều cao tự nhiên của thẻ cao nhất để dựa vào.
-    return IntrinsicHeight(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+class _ScorePainter extends CustomPainter {
+  const _ScorePainter({
+    required this.progress,
+    required this.track,
+    required this.arc,
+  });
+
+  final double progress;
+  final Color track;
+  final Color arc;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = (Offset.zero & size).deflate(7);
+    final base = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 13
+      ..color = track;
+    canvas.drawArc(rect, 0, math.pi * 2, false, base);
+    if (progress > 0) {
+      final paint = Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 13
+        ..strokeCap = StrokeCap.round
+        ..color = arc;
+      canvas.drawArc(rect, -math.pi / 2, math.pi * 2 * progress, false, paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_ScorePainter old) =>
+      old.progress != progress || old.track != track || old.arc != arc;
+}
+
+class _StreakLine extends StatelessWidget {
+  const _StreakLine({
+    required this.icon,
+    required this.label,
+    required this.value,
+  });
+
+  final IconData icon;
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return MergeSemantics(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          card(
-            Icons.local_fire_department_outlined,
-            l.streakCurrent,
-            _unit(l, stats.currentStreak),
+          Row(
+            children: [
+              Icon(icon, size: 20, color: scheme.onSurfaceVariant),
+              const SizedBox(width: 6),
+              Flexible(
+                child: Text(
+                  label,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
+            ],
           ),
-          card(
-            Icons.emoji_events_outlined,
-            l.streakLongest,
-            _unit(l, stats.longestStreak),
+          const SizedBox(height: 2),
+          Text(
+            value,
+            style: OrbidayText.titleNum.copyWith(color: scheme.onSurface),
           ),
-          card(Icons.speed, l.habitScore, '${stats.score}/100'),
         ],
       ),
     );
   }
 }
 
-class _Rates extends StatelessWidget {
-  const _Rates({required this.stats});
+class _RatesCard extends StatelessWidget {
+  const _RatesCard({required this.stats});
 
   final HabitStats stats;
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     String pct(double? r) => r == null ? l.noRate : '${(r * 100).round()}%';
     Widget cell(String label, double? r) => Expanded(
       child: MergeSemantics(
-        child: Column(
-          children: [
-            Text(
-              pct(r),
-              style: Theme.of(context).textTheme.titleLarge,
-              textAlign: TextAlign.center,
-            ),
-            Text(
-              label,
-              style: Theme.of(context).textTheme.bodySmall,
-              textAlign: TextAlign.center,
-            ),
-          ],
+        child: Container(
+          margin: const EdgeInsets.symmetric(horizontal: 4),
+          padding: const EdgeInsets.symmetric(
+            horizontal: 12,
+            vertical: OrbidaySpace.x3,
+          ),
+          decoration: BoxDecoration(
+            color: scheme.surfaceContainerLowest,
+            borderRadius: BorderRadius.circular(OrbidayRadius.md),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                label,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: scheme.onSurfaceVariant,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                pct(r),
+                style: OrbidayText.headlineNum.copyWith(
+                  color: scheme.onSurface,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _SectionTitle(l.successRate),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            cell(l.rate7, stats.rate7),
-            cell(l.rate30, stats.rate30),
-            cell(l.rateAll, stats.rateAll),
-          ],
-        ),
-      ],
+    return _Card(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(l.successRate, style: theme.textTheme.titleLarge),
+          const SizedBox(height: OrbidaySpace.x3),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              cell(l.rate7, stats.rate7),
+              cell(l.rate30, stats.rate30),
+              cell(l.rateAll, stats.rateAll),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }
@@ -310,6 +501,11 @@ class _ValueChart extends StatelessWidget {
         ? ' ${l.minutes}'
         : (a.unit == null || a.unit!.isEmpty ? '' : ' ${a.unit}');
     final dayFmt = DateFormat.MMMd(locale);
+    final condition = switch (a.condition) {
+      TargetCondition.exactly => l.condExactly,
+      TargetCondition.atMost => l.condAtMost,
+      TargetCondition.atLeast || null => l.condAtLeast,
+    };
 
     final List<BarData> bars;
     final List<String> labels;
@@ -342,7 +538,8 @@ class _ValueChart extends StatelessWidget {
       labels: labels,
       rows: rows,
       valueHeader: byWeek ? '${l.tableValue} / ${l.target}' : l.tableValue,
-      maxText: '${_number(barChartMax(bars))}$suffix',
+      maxText: l.chartMax('${_number(barChartMax(bars))}$suffix'),
+      conditionText: '$condition ${_number(a.target ?? 0)}$suffix',
     );
   }
 }

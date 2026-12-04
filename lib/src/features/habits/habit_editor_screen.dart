@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../data/activity_repository.dart';
@@ -11,8 +12,11 @@ import '../../data/dates.dart';
 import '../../data/schedule.dart';
 import '../../l10n_names.dart';
 import '../../providers.dart';
+import '../../ui/category_style.dart';
 import '../../ui/messenger.dart';
+import '../../ui/orbiday_chip.dart';
 import '../../ui/schedule_text.dart';
+import '../../ui/theme/theme.dart';
 import 'reminder_fields.dart';
 
 /// Tạo hoặc sửa thói quen (AC-01 tới AC-05) hoặc việc cần làm (AC-13,
@@ -79,6 +83,9 @@ class _HabitEditorScreenState extends ConsumerState<HabitEditorScreen> {
   final _reminders = <({int minute, ReminderKind kind})>[];
 
   bool get _isTask => _kind == ActivityKind.task;
+
+  /// Ô mô tả mở hay đóng; mở sẵn khi sửa mục đã có mô tả.
+  bool _showDescription = false;
 
   /// Lỗi đang hiện, theo tên trường của [ActivityDraft.validate].
   String? _error;
@@ -318,15 +325,26 @@ class _HabitEditorScreenState extends ConsumerState<HabitEditorScreen> {
       return dateFormat.format(DateTime(d.year, d.month, d.day));
     }
 
-    Widget header(String text) => Padding(
-      padding: const EdgeInsets.fromLTRB(16, 20, 16, 4),
-      child: Semantics(
-        header: true,
-        child: Text(
-          text,
-          style: Theme.of(context).textTheme.titleSmall
-              ?.copyWith(color: Theme.of(context).colorScheme.primary),
-        ),
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+
+    Widget header(String text, {Widget? trailing}) => Padding(
+      padding: const EdgeInsets.fromLTRB(
+        OrbidaySpace.x5,
+        OrbidaySpace.x6,
+        OrbidaySpace.x5,
+        OrbidaySpace.x2,
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Semantics(
+              header: true,
+              child: Text(text, style: theme.textTheme.titleMedium),
+            ),
+          ),
+          ?trailing,
+        ],
       ),
     );
 
@@ -335,16 +353,25 @@ class _HabitEditorScreenState extends ConsumerState<HabitEditorScreen> {
       if (e == null) return const SizedBox.shrink();
       return Padding(
         key: _errorKey,
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
-        child: Text(
-          e,
-          style: TextStyle(color: Theme.of(context).colorScheme.error),
+        padding: const EdgeInsets.fromLTRB(
+          OrbidaySpace.x5,
+          OrbidaySpace.x1,
+          OrbidaySpace.x5,
+          0,
         ),
+        child: Text(e, style: TextStyle(color: scheme.error)),
       );
     }
 
     return Scaffold(
       appBar: AppBar(
+        leading: editing
+            ? null
+            : IconButton(
+                icon: const Icon(Symbols.close_rounded),
+                tooltip: l.cancel,
+                onPressed: () => context.pop(),
+              ),
         title: Text(
           _isTask
               ? (editing ? l.editTask : l.newTask)
@@ -353,11 +380,30 @@ class _HabitEditorScreenState extends ConsumerState<HabitEditorScreen> {
         actions: [
           if (editing)
             PopupMenuButton<String>(
+              icon: const Icon(Symbols.more_vert_rounded),
               onSelected: (v) => v == 'archive' ? _archive() : _delete(),
               itemBuilder: (context) => [
                 if (!_isTask)
-                  PopupMenuItem(value: 'archive', child: Text(l.archive)),
-                PopupMenuItem(value: 'delete', child: Text(l.delete)),
+                  PopupMenuItem(
+                    value: 'archive',
+                    child: Row(
+                      children: [
+                        const Icon(Symbols.archive_rounded),
+                        const SizedBox(width: 12),
+                        Text(l.archive),
+                      ],
+                    ),
+                  ),
+                PopupMenuItem(
+                  value: 'delete',
+                  child: Row(
+                    children: [
+                      Icon(Symbols.delete_rounded, color: scheme.error),
+                      const SizedBox(width: 12),
+                      Text(l.delete, style: TextStyle(color: scheme.error)),
+                    ],
+                  ),
+                ),
               ],
             ),
         ],
@@ -371,69 +417,112 @@ class _HabitEditorScreenState extends ConsumerState<HabitEditorScreen> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+                    padding: const EdgeInsets.fromLTRB(
+                      OrbidaySpace.x5,
+                      OrbidaySpace.x4,
+                      OrbidaySpace.x5,
+                      0,
+                    ),
                     child: TextField(
                       controller: _name,
                       maxLength: 60,
                       textCapitalization: TextCapitalization.sentences,
+                      style: theme.textTheme.titleLarge,
                       decoration: InputDecoration(
                         labelText: l.name,
                         errorText: _errorText(l, 'name'),
                       ),
                     ),
                   ),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    child: TextField(
-                      controller: _description,
-                      maxLength: 300,
-                      maxLines: null,
-                      decoration: InputDecoration(labelText: l.description),
+                  if (_showDescription || _description.text.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(
+                        OrbidaySpace.x5,
+                        OrbidaySpace.x1,
+                        OrbidaySpace.x5,
+                        0,
+                      ),
+                      child: TextField(
+                        controller: _description,
+                        maxLength: 300,
+                        maxLines: null,
+                        decoration: InputDecoration(labelText: l.description),
+                      ),
+                    )
+                  else
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Padding(
+                        padding: const EdgeInsets.only(
+                          left: OrbidaySpace.x2,
+                          top: OrbidaySpace.x2,
+                        ),
+                        child: TextButton.icon(
+                          onPressed: () =>
+                              setState(() => _showDescription = true),
+                          icon: const Icon(Symbols.add_rounded),
+                          label: Text(l.description),
+                        ),
+                      ),
                     ),
-                  ),
+                  header(l.category),
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-                    child: DropdownButtonFormField<int?>(
-                      initialValue: categories.any((c) => c.id == _categoryId)
-                          ? _categoryId
-                          : null,
-                      isExpanded: true,
-                      decoration: InputDecoration(labelText: l.category),
-                      items: [
-                        DropdownMenuItem(
-                          value: null,
-                          child: Text(l.noCategory),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: OrbidaySpace.x5,
+                    ),
+                    child: Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        OrbidayChip(
+                          label: l.noCategory,
+                          selected: _categoryId == null,
+                          avatar: const CategoryAvatar(
+                            size: OrbidayAvatarSize.chip,
+                          ),
+                          onTap: () => setState(() => _categoryId = null),
                         ),
                         for (final c in categories)
-                          DropdownMenuItem(
-                            value: c.id,
-                            child: Text(categoryLabel(l, c)),
+                          OrbidayChip(
+                            label: categoryLabel(l, c),
+                            selected: _categoryId == c.id,
+                            avatar: CategoryAvatar(
+                              category: c,
+                              size: OrbidayAvatarSize.chip,
+                            ),
+                            onTap: () => setState(() => _categoryId = c.id),
                           ),
                       ],
-                      onChanged: (v) => setState(() => _categoryId = v),
                     ),
                   ),
+                  header(l.priority),
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-                    child: DropdownButtonFormField<Priority>(
-                      initialValue: _priority,
-                      isExpanded: true,
-                      decoration: InputDecoration(labelText: l.priority),
-                      items: [
-                        DropdownMenuItem(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: OrbidaySpace.x5,
+                    ),
+                    child: SegmentedButton<Priority>(
+                      showSelectedIcon: false,
+                      expandedInsets: EdgeInsets.zero,
+                      style: SegmentedButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                      ),
+                      segments: [
+                        ButtonSegment(
                           value: Priority.low,
-                          child: Text(l.priorityLow),
+                          label: Text(l.priorityLow),
                         ),
-                        DropdownMenuItem(
+                        ButtonSegment(
                           value: Priority.normal,
-                          child: Text(l.priorityNormal),
+                          label: Text(l.priorityNormal),
                         ),
-                        DropdownMenuItem(
+                        ButtonSegment(
                           value: Priority.high,
-                          child: Text(l.priorityHigh),
+                          label: Text(l.priorityHigh),
                         ),
                       ],
-                      onChanged: (v) => setState(() => _priority = v!),
+                      selected: {_priority},
+                      onSelectionChanged: (s) =>
+                          setState(() => _priority = s.single),
                     ),
                   ),
                   if (_isTask) ...[
@@ -441,31 +530,76 @@ class _HabitEditorScreenState extends ConsumerState<HabitEditorScreen> {
                     _checklistFields(l),
                   ] else ...[
                     header(l.evaluation),
-                    RadioGroup<Evaluation>(
-                      groupValue: _evaluation,
-                      onChanged: (v) => setState(() {
-                        _evaluation = v!;
-                        _error = null;
-                      }),
-                      child: Column(
-                        children: [
-                          RadioListTile(
-                            value: Evaluation.yesNo,
-                            title: Text(l.evalYesNo),
-                          ),
-                          RadioListTile(
-                            value: Evaluation.quantity,
-                            title: Text(l.evalQuantity),
-                          ),
-                          RadioListTile(
-                            value: Evaluation.duration,
-                            title: Text(l.evalDuration),
-                          ),
-                          RadioListTile(
-                            value: Evaluation.checklist,
-                            title: Text(l.evalChecklist),
-                          ),
-                        ],
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: OrbidaySpace.x5,
+                      ),
+                      child: LayoutBuilder(
+                        builder: (context, constraints) {
+                          // Ở màn hẹp (dưới 300 dp) xếp một cột để nhãn không
+                          // bị gãy giữa chữ như "Checklist".
+                          final twoCols = constraints.maxWidth >= 300;
+                          final width = twoCols
+                              ? (constraints.maxWidth - 12) / 2
+                              : constraints.maxWidth;
+                          return Wrap(
+                            spacing: 12,
+                            runSpacing: 12,
+                            children: [
+                              SizedBox(
+                                width: width,
+                                child: _TrackOption(
+                                  icon: Symbols.check_box_rounded,
+                                  label: l.evalYesNo,
+                                  selected: _evaluation == Evaluation.yesNo,
+                                  onTap: () => setState(() {
+                                    _evaluation = Evaluation.yesNo;
+                                    _error = null;
+                                  }),
+                                ),
+                              ),
+                              SizedBox(
+                                width: width,
+                                child: _TrackOption(
+                                  icon: Symbols.add_rounded,
+                                  label: l.evalQuantity,
+                                  selected:
+                                      _evaluation == Evaluation.quantity,
+                                  onTap: () => setState(() {
+                                    _evaluation = Evaluation.quantity;
+                                    _error = null;
+                                  }),
+                                ),
+                              ),
+                              SizedBox(
+                                width: width,
+                                child: _TrackOption(
+                                  icon: Symbols.timer_rounded,
+                                  label: l.evalDuration,
+                                  selected:
+                                      _evaluation == Evaluation.duration,
+                                  onTap: () => setState(() {
+                                    _evaluation = Evaluation.duration;
+                                    _error = null;
+                                  }),
+                                ),
+                              ),
+                              SizedBox(
+                                width: width,
+                                child: _TrackOption(
+                                  icon: Symbols.checklist_rounded,
+                                  label: l.evalChecklist,
+                                  selected:
+                                      _evaluation == Evaluation.checklist,
+                                  onTap: () => setState(() {
+                                    _evaluation = Evaluation.checklist;
+                                    _error = null;
+                                  }),
+                                ),
+                              ),
+                            ],
+                          );
+                        },
                       ),
                     ),
                     if (_evaluation == Evaluation.quantity ||
@@ -476,7 +610,9 @@ class _HabitEditorScreenState extends ConsumerState<HabitEditorScreen> {
                   ],
                   header(l.repeat),
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: OrbidaySpace.x5,
+                    ),
                     child: DropdownButtonFormField<ScheduleType>(
                       initialValue: _scheduleType,
                       isExpanded: true,
@@ -520,7 +656,7 @@ class _HabitEditorScreenState extends ConsumerState<HabitEditorScreen> {
                   errorLine('timesPerPeriod'),
                   const SizedBox(height: 8),
                   ListTile(
-                    leading: const Icon(Icons.event_outlined),
+                    leading: const Icon(Symbols.event_rounded),
                     title: Text(
                       _isTask && _scheduleType == ScheduleType.once
                           ? l.taskDate
@@ -537,7 +673,7 @@ class _HabitEditorScreenState extends ConsumerState<HabitEditorScreen> {
                             _scheduleType == ScheduleType.once &&
                             _startDate != null
                         ? IconButton(
-                            icon: const Icon(Icons.close),
+                            icon: const Icon(Symbols.close_rounded),
                             tooltip: l.clear,
                             onPressed: () => setState(() {
                               _startDate = null;
@@ -550,7 +686,7 @@ class _HabitEditorScreenState extends ConsumerState<HabitEditorScreen> {
                   errorLine('startDate'),
                   if (_isTask && _startDate != null)
                     ListTile(
-                      leading: const Icon(Icons.schedule),
+                      leading: const Icon(Symbols.schedule_rounded),
                       title: Text(l.taskTime),
                       subtitle: Text(
                         _timeOfDay == null
@@ -565,7 +701,7 @@ class _HabitEditorScreenState extends ConsumerState<HabitEditorScreen> {
                       trailing: _timeOfDay == null
                           ? null
                           : IconButton(
-                              icon: const Icon(Icons.close),
+                              icon: const Icon(Symbols.close_rounded),
                               tooltip: l.clear,
                               onPressed: () =>
                                   setState(() => _timeOfDay = null),
@@ -574,7 +710,7 @@ class _HabitEditorScreenState extends ConsumerState<HabitEditorScreen> {
                     ),
                   if (!_isTask || _scheduleType != ScheduleType.once)
                     ListTile(
-                      leading: const Icon(Icons.event_busy_outlined),
+                      leading: const Icon(Symbols.event_busy_rounded),
                       title: Text(l.endDate),
                       subtitle: Text(
                         _endDate == null ? l.noEndDate : showDate(_endDate!),
@@ -582,7 +718,7 @@ class _HabitEditorScreenState extends ConsumerState<HabitEditorScreen> {
                       trailing: _endDate == null
                           ? null
                           : IconButton(
-                              icon: const Icon(Icons.close),
+                              icon: const Icon(Symbols.close_rounded),
                               tooltip: l.clear,
                               onPressed: () => setState(() => _endDate = null),
                             ),
@@ -600,65 +736,136 @@ class _HabitEditorScreenState extends ConsumerState<HabitEditorScreen> {
             ),
       bottomNavigationBar: _loading
           ? null
-          : SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-                child: FilledButton(
-                  style: FilledButton.styleFrom(
-                    minimumSize: const Size.fromHeight(52),
+          : Container(
+              decoration: BoxDecoration(
+                color: scheme.surface,
+                border: Border(
+                  top: BorderSide(color: scheme.outlineVariant),
+                ),
+              ),
+              child: SafeArea(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+                  child: FilledButton(
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size.fromHeight(OrbidaySize.buttonH),
+                    ),
+                    onPressed: _save,
+                    child: Text(l.save),
                   ),
-                  onPressed: _save,
-                  child: Text(l.save),
                 ),
               ),
             ),
     );
   }
 
-  Widget _targetFields(AppLocalizations l) => Padding(
-    padding: const EdgeInsets.symmetric(horizontal: 16),
-    child: Column(
+  Widget _targetFields(AppLocalizations l) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        DropdownButtonFormField<TargetCondition>(
-          initialValue: _condition,
-          isExpanded: true,
-          items: [
-            DropdownMenuItem(
-              value: TargetCondition.atLeast,
-              child: Text(l.condAtLeast),
-            ),
-            DropdownMenuItem(
-              value: TargetCondition.exactly,
-              child: Text(l.condExactly),
-            ),
-            DropdownMenuItem(
-              value: TargetCondition.atMost,
-              child: Text(l.condAtMost),
-            ),
-          ],
-          onChanged: (v) => setState(() => _condition = v!),
-        ),
-        TextField(
-          controller: _target,
-          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          inputFormatters: [
-            FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
-          ],
-          decoration: InputDecoration(
-            labelText: l.target,
-            suffixText: _evaluation == Evaluation.duration ? l.minutes : null,
-            errorText: _errorText(l, 'target'),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            OrbidaySpace.x5,
+            OrbidaySpace.x6,
+            OrbidaySpace.x5,
+            OrbidaySpace.x2,
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Semantics(
+                  header: true,
+                  child: Text(l.condition, style: theme.textTheme.titleMedium),
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                decoration: BoxDecoration(
+                  color: scheme.tertiaryContainer,
+                  borderRadius: BorderRadius.circular(OrbidayRadius.xs),
+                ),
+                child: Text(
+                  l.newBadge,
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: scheme.onTertiaryContainer,
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
-        if (_evaluation == Evaluation.quantity)
-          TextField(
-            controller: _unit,
-            maxLength: 20,
-            decoration: InputDecoration(labelText: l.unit),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: OrbidaySpace.x5),
+          child: SegmentedButton<TargetCondition>(
+            showSelectedIcon: false,
+            expandedInsets: EdgeInsets.zero,
+            style: SegmentedButton.styleFrom(
+              padding: const EdgeInsets.symmetric(horizontal: 6),
+            ),
+            segments: [
+              ButtonSegment(
+                value: TargetCondition.atLeast,
+                label: Text(l.condAtLeast),
+              ),
+              ButtonSegment(
+                value: TargetCondition.exactly,
+                label: Text(l.condExactly),
+              ),
+              ButtonSegment(
+                value: TargetCondition.atMost,
+                label: Text(l.condAtMost),
+              ),
+            ],
+            selected: {_condition},
+            onSelectionChanged: (s) =>
+                setState(() => _condition = s.single),
           ),
+        ),
+        const SizedBox(height: OrbidaySpace.x3),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: OrbidaySpace.x5),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: TextField(
+                  controller: _target,
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  inputFormatters: [
+                    FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
+                  ],
+                  decoration: InputDecoration(
+                    labelText: l.target,
+                    suffixText: _evaluation == Evaluation.duration
+                        ? l.minutes
+                        : null,
+                    errorText: _errorText(l, 'target'),
+                  ),
+                ),
+              ),
+              if (_evaluation == Evaluation.quantity) ...[
+                const SizedBox(width: 12),
+                Expanded(
+                  child: TextField(
+                    controller: _unit,
+                    maxLength: 20,
+                    decoration: InputDecoration(
+                      labelText: l.unit,
+                      counterText: '',
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
       ],
-    ),
-  );
+    );
+  }
 
   Widget _checklistFields(AppLocalizations l) {
     final count = _items.length;
@@ -680,7 +887,7 @@ class _HabitEditorScreenState extends ConsumerState<HabitEditorScreen> {
                   ),
                 ),
                 IconButton(
-                  icon: const Icon(Icons.remove_circle_outline),
+                  icon: const Icon(Symbols.remove_circle_rounded),
                   tooltip: l.removeItem,
                   onPressed: count <= 1 && !_isTask
                       ? null
@@ -700,7 +907,7 @@ class _HabitEditorScreenState extends ConsumerState<HabitEditorScreen> {
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 8),
               child: TextButton.icon(
-                icon: const Icon(Icons.add),
+                icon: const Icon(Symbols.add_rounded),
                 label: Text(l.addItem),
                 onPressed: () => setState(() => _items.add(_Item())),
               ),
@@ -821,5 +1028,80 @@ class _HabitEditorScreenState extends ConsumerState<HabitEditorScreen> {
       case ScheduleType.once:
         return const SizedBox.shrink();
     }
+  }
+}
+
+/// Ô chọn kiểu theo dõi: icon + nhãn, viền và nền khi chọn.
+class _TrackOption extends StatelessWidget {
+  const _TrackOption({
+    required this.icon,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return Semantics(
+      selected: selected,
+      button: true,
+      child: Material(
+        color: selected ? scheme.primaryContainer : scheme.surfaceContainerLowest,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(OrbidayRadius.md),
+          side: BorderSide(
+            color: selected ? scheme.primary : scheme.outlineVariant,
+            width: selected ? 2 : 1,
+          ),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 60),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              child: Row(
+                children: [
+                  Icon(
+                    icon,
+                    size: 24,
+                    color: selected
+                        ? scheme.onPrimaryContainer
+                        : scheme.onSurfaceVariant,
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      label,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        color: selected
+                            ? scheme.onPrimaryContainer
+                            : scheme.onSurface,
+                      ),
+                    ),
+                  ),
+                  if (selected)
+                    Icon(
+                      Symbols.check_rounded,
+                      size: 20,
+                      color: scheme.onPrimaryContainer,
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }

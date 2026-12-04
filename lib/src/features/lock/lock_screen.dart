@@ -2,12 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart'
     show NotificationResponse, NotificationResponseType;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../data/database.dart' hide Priority;
 import '../../providers.dart';
+import '../../reminders/alarm_body.dart';
 import '../../reminders/reminder_planner.dart';
 import '../../reminders/reminder_service.dart';
+import '../../ui/orbiday_mark.dart';
+import '../../ui/theme/theme.dart';
 import '../backup/data_actions.dart';
 import 'app_lock.dart';
 import 'pin_pad.dart';
@@ -76,22 +80,21 @@ class _LockBodyState extends ConsumerState<_LockBody> {
     final alarm = ref.watch(lockedAlarmProvider);
     if (alarm != null) return _LockedAlarm(response: alarm);
     final l = AppLocalizations.of(context);
+    final theme = Theme.of(context);
     return Scaffold(
       body: SafeArea(
         child: LayoutBuilder(
           builder: (context, c) => SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
+            padding: const EdgeInsets.all(OrbidaySpace.x6),
             child: ConstrainedBox(
-              constraints: BoxConstraints(minHeight: c.maxHeight - 48),
+              constraints: BoxConstraints(
+                minHeight: c.maxHeight - OrbidaySpace.x6 * 2,
+              ),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(
-                    Icons.lock_outline,
-                    size: 48,
-                    color: Theme.of(context).colorScheme.primary,
-                  ),
-                  const SizedBox(height: 16),
+                  OrbidayMark(size: 56, semanticLabel: 'Orbiday'),
+                  const SizedBox(height: OrbidaySpace.x4),
                   PinPad(
                     title: l.enterPin,
                     error: _error,
@@ -102,8 +105,14 @@ class _LockBodyState extends ConsumerState<_LockBody> {
                       if (!ok && mounted) setState(() => _error = l.wrongPin);
                     },
                   ),
-                  const SizedBox(height: 8),
-                  TextButton(onPressed: _forgot, child: Text(l.forgotPin)),
+                  const SizedBox(height: OrbidaySpace.x2),
+                  TextButton(
+                    style: TextButton.styleFrom(
+                      foregroundColor: theme.colorScheme.onSurfaceVariant,
+                    ),
+                    onPressed: _forgot,
+                    child: Text(l.forgotPin),
+                  ),
                 ],
               ),
             ),
@@ -158,83 +167,26 @@ class _LockedAlarmState extends ConsumerState<_LockedAlarm> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final theme = Theme.of(context);
     final a = _activity;
     final yesNo =
         a == null ||
         a.kind == ActivityKind.task ||
         a.evaluation == Evaluation.yesNo;
-    final onColor = theme.colorScheme.onPrimaryContainer;
-    return Scaffold(
-      backgroundColor: theme.colorScheme.primaryContainer,
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const Spacer(),
-              Icon(Icons.alarm, size: 96, color: onColor),
-              const SizedBox(height: 16),
-              Text(
-                TimeOfDay.now().format(context),
-                textAlign: TextAlign.center,
-                style: theme.textTheme.displayMedium?.copyWith(color: onColor),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                l.alarmFor,
-                textAlign: TextAlign.center,
-                style: theme.textTheme.titleMedium,
-              ),
-              Semantics(
-                header: true,
-                child: Text(
-                  a?.name ?? '',
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.headlineMedium,
-                ),
-              ),
-              const Spacer(),
-              if (yesNo)
-                FilledButton.icon(
-                  style: FilledButton.styleFrom(
-                    minimumSize: const Size.fromHeight(56),
-                  ),
-                  icon: const Icon(Icons.check),
-                  label: Text(l.actionDone),
-                  onPressed: () => _act(actionDone),
-                ),
-              const SizedBox(height: 12),
-              FilledButton.tonalIcon(
-                style: FilledButton.styleFrom(
-                  minimumSize: const Size.fromHeight(56),
-                ),
-                icon: const Icon(Icons.snooze),
-                label: Text(l.actionSnooze),
-                onPressed: () => _act(actionSnooze),
-              ),
-              const SizedBox(height: 12),
-              OutlinedButton.icon(
-                style: OutlinedButton.styleFrom(
-                  minimumSize: const Size.fromHeight(56),
-                ),
-                icon: const Icon(Icons.alarm_off),
-                label: Text(l.actionDismiss),
-                onPressed: () => _act(actionDismiss),
-              ),
-              const SizedBox(height: 12),
-              TextButton(
-                style: TextButton.styleFrom(
-                  minimumSize: const Size.fromHeight(56),
-                ),
-                onPressed: () =>
-                    ref.read(lockedAlarmProvider.notifier).set(null),
-                child: Text(l.lockedOpenApp),
-              ),
-            ],
+    return AlarmBody(
+      activity: a,
+      onDone: yesNo ? () => _act(actionDone) : null,
+      onSnooze: () => _act(actionSnooze),
+      onDismiss: () => _act(actionDismiss),
+      footer: TextButton.icon(
+        style: TextButton.styleFrom(
+          foregroundColor: context.orbiday.onAlarmSurface.withValues(
+            alpha: 0.8,
           ),
+          minimumSize: const Size.fromHeight(52),
         ),
+        onPressed: () => ref.read(lockedAlarmProvider.notifier).set(null),
+        icon: const Icon(Symbols.lock_rounded, size: 18),
+        label: Text(l.lockedOpenApp),
       ),
     );
   }

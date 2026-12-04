@@ -56,6 +56,23 @@ class DayItem {
 /// Bộ lọc màn Việc (AC-16).
 enum TaskFilter { today, upcoming, overdue, unscheduled, done }
 
+/// Tóm tắt một ngày cho chấm trạng thái ở dải ngày.
+class DaySummary {
+  const DaySummary({
+    required this.date,
+    required this.total,
+    required this.done,
+  });
+
+  final String date;
+  final int total;
+  final int done;
+
+  bool get hasItems => total > 0;
+  bool get allDone => total > 0 && done >= total;
+  bool get someDone => done > 0;
+}
+
 /// Đọc dữ liệu một ngày cho màn Hôm nay, và danh sách việc theo bộ lọc
 /// (F-02, F-03). Tự phát lại khi bất kỳ bảng liên quan thay đổi.
 class DayRepository {
@@ -88,6 +105,44 @@ class DayRepository {
     TaskFilter filter, {
     required DateTime today,
   }) => _watch(() => loadTasks(filter, today: today));
+
+  Stream<List<DaySummary>> watchWeek(
+    DateTime start, {
+    required DateTime today,
+  }) => _watch(() => loadWeek(start, today: today));
+
+  /// Trạng thái 7 ngày liên tiếp bắt đầu từ [start], cho chấm ở dải ngày.
+  Future<List<DaySummary>> loadWeek(
+    DateTime start, {
+    required DateTime today,
+  }) async {
+    final days = [
+      for (var i = 0; i < 7; i++) dayOf(start.add(Duration(days: i))),
+    ];
+    final keys = [for (final d in days) dateKey(d)];
+    final s = await _snapshot(keys);
+    final out = <DaySummary>[];
+    for (final (i, key) in keys.indexed) {
+      var total = 0;
+      var done = 0;
+      for (final a in s.activities) {
+        final rule = s.ruleOf(a.id);
+        if (a.kind == ActivityKind.task && rule?.type == ScheduleType.once) {
+          if (a.startDate == key) {
+            total++;
+            if (s.item(a, key).achieved) done++;
+          }
+          continue;
+        }
+        if (s.calculator(a).isDue(parseDateKey(key))) {
+          total++;
+          if (s.item(a, key).achieved) done++;
+        }
+      }
+      out.add(DaySummary(date: keys[i], total: total, done: done));
+    }
+    return out;
+  }
 
   /// Dữ liệu dùng chung cho một lần đọc.
   Future<_Snapshot> _snapshot(Iterable<String> dates) async {

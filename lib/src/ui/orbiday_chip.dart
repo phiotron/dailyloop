@@ -49,6 +49,8 @@ class OrbidayChip extends StatelessWidget {
       child: SizedBox(
         height: OrbidaySize.tapMin,
         child: Center(
+          // widthFactor 1 để chip co theo nội dung khi nằm trong Wrap.
+          widthFactor: 1,
           child: Material(
             color: selected ? scheme.primaryContainer : Colors.transparent,
             shape: StadiumBorder(
