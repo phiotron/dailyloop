@@ -50,3 +50,6 @@ app.*.map.json
 
 # Worktree cũ (nếu có)
 .claude/worktrees/
+
+# Tham chiếu thiết kế Hi-Fi (ảnh/HTML nặng ~50 MB) — giữ ngoài repo
+design/
